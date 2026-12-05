@@ -7,7 +7,7 @@ import { successResponse } from '../utils/apiResponse';
 export const getProducts = asyncHandler(async (req: Request, res: Response): Promise<void> => {
   const products = await Product.find({ isActive: { $ne: false } })
     .select(
-      '_id name image description ingredients howToUse category brand healthGoal price oldPrice discountPercentage rating numReviews countInStock reviews offer'
+      '_id name image description ingredients howToUse category brand healthGoal price oldPrice discountPercentage rating numReviews countInStock reviews offer gallery'
     )
     .lean();
 
@@ -15,9 +15,12 @@ export const getProducts = asyncHandler(async (req: Request, res: Response): Pro
     const status = product.countInStock > 0 ? 'In Stock' : 'Out of Stock';
     const rest = { ...product };
     delete rest.countInStock;
+    const hoverImage: string | undefined = rest.gallery?.[0]; // 2nd image, shown on card hover
+    delete rest.gallery;
     return {
       ...rest,
       stockStatus: status,
+      hoverImage,
     };
   });
 
@@ -30,7 +33,7 @@ export const getTopRatedProducts = asyncHandler(
       .sort({ rating: -1, numReviews: -1 })
       .limit(8)
       .select(
-        '_id name image description category brand healthGoal price oldPrice discountPercentage rating numReviews countInStock offer'
+        '_id name image description category brand healthGoal price oldPrice discountPercentage rating numReviews countInStock offer gallery'
       )
       .lean();
 
@@ -38,7 +41,9 @@ export const getTopRatedProducts = asyncHandler(
       const status = product.countInStock > 0 ? 'In Stock' : 'Out of Stock';
       const rest = { ...product };
       delete rest.countInStock;
-      return { ...rest, stockStatus: status };
+      const hoverImage: string | undefined = rest.gallery?.[0]; // 2nd image, shown on card hover
+      delete rest.gallery;
+      return { ...rest, stockStatus: status, hoverImage };
     });
 
     successResponse(res, formattedProducts, 'Top rated products retrieved successfully');
@@ -50,7 +55,7 @@ export const getNewArrivals = asyncHandler(async (req: Request, res: Response): 
     .sort({ createdAt: -1 })
     .limit(8)
     .select(
-      '_id name image description category brand healthGoal price oldPrice discountPercentage rating numReviews countInStock offer'
+      '_id name image description category brand healthGoal price oldPrice discountPercentage rating numReviews countInStock offer gallery'
     )
     .lean();
 
@@ -58,7 +63,9 @@ export const getNewArrivals = asyncHandler(async (req: Request, res: Response): 
     const status = product.countInStock > 0 ? 'In Stock' : 'Out of Stock';
     const rest = { ...product };
     delete rest.countInStock;
-    return { ...rest, stockStatus: status };
+    const hoverImage: string | undefined = rest.gallery?.[0]; // 2nd image, shown on card hover
+    delete rest.gallery;
+    return { ...rest, stockStatus: status, hoverImage };
   });
 
   successResponse(res, formattedProducts, 'New arrivals retrieved successfully');
