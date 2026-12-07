@@ -10,7 +10,7 @@ export const getWishlist = asyncHandler(async (req: AuthRequest, res: Response):
   const wishlist = await Wishlist.findOne({ user: req.user._id })
     .populate({
       path: 'products',
-      select: 'name image price countInStock discountPercentage stockStatus',
+      select: 'name image price countInStock discountPercentage stockStatus gallery',
     })
     .lean();
 
@@ -26,9 +26,12 @@ export const getWishlist = asyncHandler(async (req: AuthRequest, res: Response):
         const status = product.countInStock > 0 ? 'In Stock' : 'Out of Stock';
         const rest = { ...product } as any;
         delete rest.countInStock;
+        const hoverImage: string | undefined = rest.gallery?.[0]; // 2nd image, shown on card hover
+        delete rest.gallery;
         return {
           ...rest,
           stockStatus: status,
+          hoverImage,
         };
       }
       return product;

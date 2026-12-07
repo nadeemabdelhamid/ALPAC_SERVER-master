@@ -368,3 +368,33 @@ export const getBrandReviews = asyncHandler(async (req: Request, res: Response):
 
   successResponse(res, reviews, 'Brand reviews retrieved successfully');
 });
+
+/** Latest customer reviews across the store plus the overall rating (home page) */
+export const getLatestReviews = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+  const limit = Math.min(Number(req.query.limit) || 6, 20);
+
+  const products = await Product.find({ isActive: { $ne: false } })
+    .select('_id name image reviews')
+    .lean();
+
+  const all = products.flatMap((p: any) =>
+    (p.reviews || []).map((r: any) => ({
+      _id: r._id,
+      name: r.name,
+      rating: r.rating,
+      comment: r.comment,
+      createdAt: r.createdAt,
+      product: { _id: p._id, name: p.name, image: p.image },
+    }))
+  );
+
+  const count = all.length;
+  const average = count
+    ? Number((all.reduce((sum: number, r: any) => sum + r.rating, 0) / count).toFixed(1))
+    : 0;
+  const reviews = all
+    .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, limit);
+
+  successResponse(res, { average, count, reviews }, 'Latest reviews retrieved successfully');
+});

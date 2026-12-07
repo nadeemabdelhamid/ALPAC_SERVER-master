@@ -13,6 +13,7 @@ import {
   getAdminProductById,
   createAdminProductReview,
   getBrandReviews,
+  getLatestReviews,
 } from '../controllers/product.controller';
 import { verifyToken, verifyAdmin } from '../middleware/auth.middleware';
 import {
@@ -30,6 +31,7 @@ router.get('/', getProducts);
 router.get('/top-rated', getTopRatedProducts);
 router.get('/new-arrivals', getNewArrivals);
 router.get('/brand-reviews', getBrandReviews);
+router.get('/latest-reviews', getLatestReviews);
 router.get('/:id', mongoIdParamValidator('id'), getProductById);
 
 router.post(
